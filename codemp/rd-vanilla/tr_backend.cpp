@@ -1825,9 +1825,16 @@ void RB_ShowImages( void ) {
 
 static void RB_GammaCorrectRender()
 {
-	qglPushAttrib(GL_CLIENT_ALL_ATTRIB_BITS);
+	qglPushAttrib(GL_ALL_ATTRIB_BITS);
 
-	RB_SetGL2D();
+	if (!backEnd.projection2D) {
+		qglViewport(0, 0, glConfig.vidWidth, glConfig.vidHeight);
+		qglScissor(0, 0, glConfig.vidWidth, glConfig.vidHeight);
+		qglDisable(GL_CULL_FACE);
+		qglDisable(GL_CLIP_PLANE0);
+	}
+	qglDisable(GL_DEPTH_TEST);
+	qglDisable(GL_BLEND);
 
 	// All this fixed-function texture type enabling/disabling is ludicrous :(
 	qglEnable(GL_TEXTURE_RECTANGLE_ARB);
@@ -1845,18 +1852,16 @@ static void RB_GammaCorrectRender()
 	qglEnable(GL_VERTEX_PROGRAM_ARB);
 	qglEnable(GL_FRAGMENT_PROGRAM_ARB);
 
-	qglBegin(GL_QUADS);
-		qglTexCoord2f(0.0f, 0.0f);
-		qglVertex2f(-1.0f, -1.0f);
+	qglBegin(GL_TRIANGLES);
+		qglColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+		qglTexCoord2f(0.0f, -(float)glConfig.vidHeight);
+		qglVertex2f(-1.0f, -3.0f);
 
 		qglTexCoord2f(0.0f, (float)glConfig.vidHeight);
-		qglVertex2f(-1.0f,  1.0f);
+		qglVertex2f(-1.0f, 1.0f);
 
-		qglTexCoord2f((float)glConfig.vidWidth, (float)glConfig.vidHeight);
-		qglVertex2f( 1.0f,  1.0f);
-
-		qglTexCoord2f((float)glConfig.vidWidth, 0.0f);
-		qglVertex2f( 1.0f, -1.0f);
+		qglTexCoord2f(2.0f * (float)glConfig.vidWidth, (float)glConfig.vidHeight);
+		qglVertex2f(3.0f, 1.0f);
 	qglEnd();
 
 	qglDisable(GL_VERTEX_PROGRAM_ARB);
